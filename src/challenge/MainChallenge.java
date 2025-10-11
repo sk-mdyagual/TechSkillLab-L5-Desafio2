@@ -34,8 +34,12 @@ public class MainChallenge {
         var employeeCount = baseEmployees.stream().collect(Collectors.groupingBy(Employee::gender, Collectors.counting()));
         System.out.println(employeeCount);
 
+        System.out.println("\n----------EMPLOYEES LISTED BY GENDER----------");
         var employeesListedByGender = baseEmployees.stream().collect(Collectors.groupingBy(Employee::gender));
-        System.out.println(employeesListedByGender);
+        employeesListedByGender.forEach((gender, employees) -> {
+            System.out.println(gender.name() + " employees: " + employees);
+            System.out.println(gender.name() + " employees (summarized): " + employees.stream().map(e -> e.name() + " " + e.lastName()).toList() + "\n");
+        });
     }
 
     static void averageSalaryPerDepartment() {
