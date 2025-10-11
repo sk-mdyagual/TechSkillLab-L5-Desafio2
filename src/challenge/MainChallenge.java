@@ -2,11 +2,13 @@ package challenge;
 
 import java.time.Month;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 public class MainChallenge {
     public static void main(String[] args) {
-        inactiveEmployeesWithTerminationOnMonth(Month.JULY);
+        //inactiveEmployeesWithTerminationOnMonth(Month.JULY);
 //        inactiveEmployeesWithTerminationOnMonth(Month.DECEMBER);
+        employeesByGender();
     }
 
     static void inactiveEmployeesWithTerminationOnMonth(Month month) {
@@ -18,5 +20,17 @@ public class MainChallenge {
                 .filter(isInactiveAndTerminatedOnMonth)
                 .toList();
         result.forEach(System.out::println);
+    }
+
+    static void employeesByGender() {
+        System.out.println("\n==========EMPLOYEES BY GENDER==========");
+        var baseEmployees = Utils.generateEmployees();
+
+        System.out.println("\n----------EMPLOYEE COUNT BY GENDER----------");
+        var employeeCount = baseEmployees.stream().collect(Collectors.groupingBy(Employee::gender, Collectors.counting()));
+        System.out.println(employeeCount);
+
+        var employeesListedByGender = baseEmployees.stream().collect(Collectors.groupingBy(Employee::gender));
+        System.out.println(employeesListedByGender);
     }
 }
