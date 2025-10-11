@@ -8,7 +8,8 @@ public class MainChallenge {
     public static void main(String[] args) {
         //inactiveEmployeesWithTerminationOnMonth(Month.JULY);
 //        inactiveEmployeesWithTerminationOnMonth(Month.DECEMBER);
-        employeesByGender();
+//        employeesByGender();
+        averageSalaryPerDepartment();
     }
 
     static void inactiveEmployeesWithTerminationOnMonth(Month month) {
@@ -32,5 +33,20 @@ public class MainChallenge {
 
         var employeesListedByGender = baseEmployees.stream().collect(Collectors.groupingBy(Employee::gender));
         System.out.println(employeesListedByGender);
+    }
+
+    static void averageSalaryPerDepartment() {
+        System.out.println("\n==========AVERAGE SALARY PER DEPARTMENT==========");
+        var baseEmployees = Utils.generateEmployees();
+
+        var result = baseEmployees.stream()
+                .collect(
+                        Collectors.groupingBy(
+                                Employee::department,
+                                Collectors.averagingDouble(e -> e.salary().doubleValue())
+                        )
+                );
+
+        System.out.println(result);
     }
 }
