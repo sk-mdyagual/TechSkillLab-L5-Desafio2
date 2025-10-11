@@ -1,6 +1,7 @@
 package challenge;
 
 import java.time.Month;
+import java.util.Comparator;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
@@ -9,7 +10,8 @@ public class MainChallenge {
         //inactiveEmployeesWithTerminationOnMonth(Month.JULY);
 //        inactiveEmployeesWithTerminationOnMonth(Month.DECEMBER);
 //        employeesByGender();
-        averageSalaryPerDepartment();
+        //averageSalaryPerDepartment();
+        sortBySalary();
     }
 
     static void inactiveEmployeesWithTerminationOnMonth(Month month) {
@@ -48,5 +50,15 @@ public class MainChallenge {
                 );
 
         System.out.println(result);
+    }
+
+    static void sortBySalary() {
+        System.out.println("\n==========EMPLOYEES SORTED BY SALARY DESC==========");
+        var baseEmployees = Utils.generateEmployees();
+
+        var result = baseEmployees.stream()
+                .sorted(Comparator.comparing(Employee::salary).reversed())
+                .toList();
+        result.forEach(System.out::println);
     }
 }
