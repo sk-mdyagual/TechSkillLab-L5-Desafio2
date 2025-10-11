@@ -21,7 +21,7 @@ class StreamOperation {
                 .filter(mayoriaEdad) //2.
                 .collect(Collectors.toCollection(ArrayList::new));
         //3.
-        //System.out.printf("El promedio para mayor de edad es: %f", promedioMayorEdad);
+        System.out.printf("El promedio para mayor de edad es: %f", promedioMayorEdad);
 
         //2. Map & FlatMap
         // map: Mapear entre elementos
