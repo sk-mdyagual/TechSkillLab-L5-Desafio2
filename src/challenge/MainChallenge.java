@@ -7,11 +7,12 @@ import java.util.stream.Collectors;
 
 public class MainChallenge {
     public static void main(String[] args) {
-        //inactiveEmployeesWithTerminationOnMonth(Month.JULY);
-//        inactiveEmployeesWithTerminationOnMonth(Month.DECEMBER);
-//        employeesByGender();
-        //averageSalaryPerDepartment();
+        inactiveEmployeesWithTerminationOnMonth(Month.JULY);
+        //inactiveEmployeesWithTerminationOnMonth(Month.DECEMBER);
+        employeesByGender();
+        averageSalaryPerDepartment();
         sortBySalary();
+        mostSeniorEmployee();
     }
 
     static void inactiveEmployeesWithTerminationOnMonth(Month month) {
@@ -60,5 +61,13 @@ public class MainChallenge {
                 .sorted(Comparator.comparing(Employee::salary).reversed())
                 .toList();
         result.forEach(System.out::println);
+    }
+
+    static void mostSeniorEmployee() {
+        System.out.println("\n==========MOST SENIOR EMPLOYEE==========");
+        var baseEmployees = Utils.generateEmployees();
+
+        var result = baseEmployees.stream().min(Comparator.comparing(Employee::startDate));
+        result.ifPresent(System.out::println);
     }
 }
