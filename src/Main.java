@@ -14,6 +14,41 @@ public class Main {
         List<Empleado> empleados = new ArrayList<>();
         loadEmpleados(empleados);
 
+        // 1) Empleados inactivos con fecha de salida en JULIO
+        List<Empleado> inactivosJulio = empleados.stream()
+                .filter(e -> Boolean.FALSE.equals(e.getActive()))
+                .filter(e -> e.getFechaSal() != null && e.getFechaSal().getMonth() == Month.JULY)
+                .collect(Collectors.toList());
+        System.out.println("\n[1] Inactivos con fecha de salida en JULIO:");
+        inactivosJulio.forEach(e -> System.out.println(e.getNombre() + " " + e.getApellido() + " | Salida: " + e.getFechaSal()));
+
+        // 2) Map<género, List<Empleado>>
+        Map<String, List<Empleado>> porGenero = empleados.stream()
+                .collect(Collectors.groupingBy(Empleado::getGenero));
+        System.out.println("\n[2] Mapa por género:");
+        porGenero.forEach((g, lista) -> System.out.println(g + " -> " + lista.size() + " empleados"));
+
+        // 3) Promedio de salario por departamento
+        Map<String, Double> promedioSalarioPorDepto = empleados.stream()
+                .collect(Collectors.groupingBy(Empleado::getDepartamento,
+                        Collectors.averagingDouble(e -> e.getSalario().doubleValue())));
+        System.out.println("\n[3] Promedio salario por departamento:");
+        promedioSalarioPorDepto.forEach((d, avg) -> System.out.println(d + " -> " + String.format("%.2f", avg)));
+
+        // 4) Ordenar por salario descendente
+        List<Empleado> porSalarioDesc = empleados.stream()
+                .sorted(Comparator.comparing(Empleado::getSalario).reversed())
+                .collect(Collectors.toList());
+        System.out.println("\n[4] Empleados por salario (desc):");
+        porSalarioDesc.forEach(e -> System.out.println(e.getNombre() + " " + e.getApellido() + " | $" + e.getSalario()));
+
+        // 5) Empleado con mayor antigüedad (fecha de ingreso más antigua)
+        Optional<Empleado> masAntiguo = empleados.stream()
+                .min(Comparator.comparing(Empleado::getFechaIng));
+        System.out.println("\n[5] Empleado con mayor antigüedad:");
+        masAntiguo.ifPresent(e -> System.out.println(e.getNombre() + " " + e.getApellido() + " | Ingreso: " + e.getFechaIng()));
+
+
         //To-do: Filtrar empleados por un atributo: departamento
         Predicate<Empleado> itDept = e -> "Informática".equalsIgnoreCase(e.getDepartamento());
 
