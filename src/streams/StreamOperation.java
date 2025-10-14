@@ -37,7 +37,7 @@ class StreamOperation {
         System.out.println(palabras);
 
         //Collectors
-        List<String> nombres = Arrays.asList("Ana", "Maria", "Juan", "Pedro", "Lucas", "Mateo","Maria");
+        List<String> nombres = Arrays.asList("Ana", "Maria", "Juan", "Pedro", "Lucas", "Mateo", "Maria");
         List<String> nombresUpper = nombres.stream()
                 .map(String::toUpperCase)
                 .toList();
@@ -68,6 +68,4 @@ class StreamOperation {
                 .sorted(Comparator.reverseOrder())
                 .forEach(System.out::println);
     }
-
-
 }
