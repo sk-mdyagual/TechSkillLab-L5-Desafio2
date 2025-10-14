@@ -14,85 +14,140 @@ public class Main {
         List<Empleado> empleados = new ArrayList<>();
         loadEmpleados(empleados);
 
-        //To-do: Filtrar empleados por un atributo: departamento
-        Predicate<Empleado> itDept = e -> "Informática".equalsIgnoreCase(e.getDepartamento());
+//        //To-do: Filtrar empleados por un atributo: departamento
+//        Predicate<Empleado> itDept = e -> "Informática".equalsIgnoreCase(e.getDepartamento());
+//
+//        //To-do: Ordenar empleados por un atributo: Nombre
+//        Comparator<Empleado> porNombre = Comparator.comparing(Empleado::getNombre);
+//
+//        //To-do: Generar un mapa que me permita tener como clave los departamentos y como valor el total de empleados por departamento
+//        /*Function<List<Empleado>, Map<String, Integer>> deptCount = list -> {
+//            Map<String, Integer> map = new HashMap<>();
+//            for (Empleado e : list) {
+//                map.merge(e.getDepartamento(), 1, Integer::sum);
+//            }
+//            return map;
+//        };*/
+//        Function<List<Empleado>, Map<String, Integer>> deptCount = list ->
+//                list.stream()
+//                        .collect(Collectors.groupingBy(
+//                                Empleado::getDepartamento,
+//                                Collectors.collectingAndThen(
+//                                        Collectors.counting(),
+//                                        Long::intValue
+//                                )
+//                        ));
+//
+//        //To-do: Mostrar empleados por un consumer: Contratados en determinado mes
+//        /*Consumer<Empleado> showIfJanuary = e -> {
+//            if (e.getFechaIng().getMonth() == Month.JANUARY) {
+//                System.out.println(e);
+//            }
+//        };*/
+//
+//        //Consumer<Empleado> show = System.out::println;
+//
+//        Consumer<List<Empleado>> showIfJanuary = emp -> emp
+//                .stream()
+//                        .filter(empleado -> empleado.getFechaIng().getMonth() == Month.JANUARY)
+//                                .forEach(System.out::println);
+//
+//
+//
+//
+//        //Uso de las funciones
+//        //1. Predicate - Sin stream
+//        System.out.println("Predicate result");
+//        List<Empleado> itEmployees = new ArrayList<>();
+//        /*
+//        for (Empleado e : empleados) {
+//            if (itDept.test(e)) {
+//                itEmployees.add(e);
+//            }
+//        }*/
+//
+//
+//        //Con stream
+//        empleados.stream().filter(itDept).forEach(itEmployees::add);
+//
+//        System.out.println(itEmployees);
+//        //2. Comparator - Sin stream
+//        System.out.println("Comparator result");
+//        //List<Empleado> orderEmpleados = new ArrayList<>(List.copyOf(empleados));
+//        //orderEmpleados.sort(porNombre);
+//
+//        List<Empleado> orderEmpleados = empleados.stream()
+//                .sorted(porNombre)
+//                .toList();
+//
+//        System.out.println(orderEmpleados);
+//
+//        //3. Function - Sin stream
+//        System.out.println("Function result");
+//        Map<String, Integer> totalPorDept = deptCount.apply(empleados);
+//        System.out.println(totalPorDept);
+//
+//        //4. Consumer - Sin stream
+//        System.out.println("Consumer result");
+//        /*for (Empleado e : empleados) {
+//            showIfJanuary.accept(e);
+//        }*/
+//        showIfJanuary.accept(empleados);
 
-        //To-do: Ordenar empleados por un atributo: Nombre
-        Comparator<Empleado> porNombre = Comparator.comparing(Empleado::getNombre);
+        //DESAFÍO 2
+        //Empleados inactivos con fecha de salida en julio
+        List<Empleado> empleadosInactivosJulio = empleados.stream()
+                .filter(empleado -> !empleado.getActive()
+                        && empleado.getFechaSal() != null
+                        && empleado.getFechaSal().getMonthValue() == 7)
+                .collect(Collectors.toList());
 
-        //To-do: Generar un mapa que me permita tener como clave los departamentos y como valor el total de empleados por departamento
-        /*Function<List<Empleado>, Map<String, Integer>> deptCount = list -> {
-            Map<String, Integer> map = new HashMap<>();
-            for (Empleado e : list) {
-                map.merge(e.getDepartamento(), 1, Integer::sum);
-            }
-            return map;
-        };*/
-        Function<List<Empleado>, Map<String, Integer>> deptCount = list ->
-                list.stream()
-                        .collect(Collectors.groupingBy(
-                                Empleado::getDepartamento,
-                                Collectors.collectingAndThen(
-                                        Collectors.counting(),
-                                        Long::intValue
-                                )
-                        ));
+        System.out.println("\n ****** Empleados inactivos con fecha de salida en julio ******");
+        empleadosInactivosJulio.forEach(System.out::println);
 
-        //To-do: Mostrar empleados por un consumer: Contratados en determinado mes
-        /*Consumer<Empleado> showIfJanuary = e -> {
-            if (e.getFechaIng().getMonth() == Month.JANUARY) {
-                System.out.println(e);
-            }
-        };*/
+        //Mapa que almacene como clave el género y como valor los empleados que pertenezcan a dicho género.
+        Map<String, List<Empleado>> empleadoPorGenero = empleados.stream()
+                .collect(Collectors.groupingBy(
+                        Empleado::getGenero
+                ));
 
-        //Consumer<Empleado> show = System.out::println;
+        System.out.println("\n ****** Empleados agrupados por género ******");
+        empleadoPorGenero.forEach((genero, lista) -> {
+            System.out.println("Género: " + genero);
+            lista.forEach(empleado -> System.out.println(" - " + empleado.getNombre() + " " + empleado.getApellido()));
+        });
 
-        Consumer<List<Empleado>> showIfJanuary = emp -> emp
-                .stream()
-                        .filter(empleado -> empleado.getFechaIng().getMonth() == Month.JANUARY)
-                                .forEach(System.out::println);
+        //Calcula el promedio del salario por departamento
+        Map<String, Double> promedioSalarioxDepto = empleados.stream()
+                .collect(Collectors.groupingBy(
+                        Empleado::getDepartamento,
+                        Collectors.averagingDouble(empleado -> empleado.getSalario().doubleValue())
+                ));
 
+        System.out.println("\n ****** Promedio de salario por departamento ******");
+        promedioSalarioxDepto.forEach( (depto, promedioSalario) ->
+            System.out.printf("%s → %.2f%n", depto, promedioSalario));
 
+        //Ordena a los empleados por su salario de forma descendente
 
+        //To-do: Ordenar empleados por un atributo: Salario
+        Comparator<Empleado> porSalario = Comparator.comparing(Empleado::getSalario).reversed();
 
-        //Uso de las funciones
-        //1. Predicate - Sin stream
-        System.out.println("Predicate result");
-        List<Empleado> itEmployees = new ArrayList<>();
-        /*
-        for (Empleado e : empleados) {
-            if (itDept.test(e)) {
-                itEmployees.add(e);
-            }
-        }*/
+        List<Empleado> orderEmpleadosSalario = empleados.stream()
+            .sorted(porSalario)
+            .collect(Collectors.toList());
 
+        System.out.println("\n ****** Empleados ordenarios por salario de forma descendente ******");
+        System.out.println(orderEmpleadosSalario);
 
-        //Con stream
-        empleados.stream().filter(itDept).forEach(itEmployees::add);
+        //Implementa una búsqueda del empleado con mayor antigüedad (el que ingresó más antiguo)
+        Comparator<Empleado> porFechaIngreso = Comparator.comparing(Empleado::getFechaIng);
 
-        System.out.println(itEmployees);
-        //2. Comparator - Sin stream
-        System.out.println("Comparator result");
-        //List<Empleado> orderEmpleados = new ArrayList<>(List.copyOf(empleados));
-        //orderEmpleados.sort(porNombre);
+        Optional<Empleado> empleadoMasAntiguo = empleados.stream()
+                .min(porFechaIngreso);
 
-        List<Empleado> orderEmpleados = empleados.stream()
-                .sorted(porNombre)
-                .toList();
-
-        System.out.println(orderEmpleados);
-
-        //3. Function - Sin stream
-        System.out.println("Function result");
-        Map<String, Integer> totalPorDept = deptCount.apply(empleados);
-        System.out.println(totalPorDept);
-
-        //4. Consumer - Sin stream
-        System.out.println("Consumer result");
-        /*for (Empleado e : empleados) {
-            showIfJanuary.accept(e);
-        }*/
-        showIfJanuary.accept(empleados);
+        System.out.println("\n ****** Empleado con mayor antigüedad ******");
+        empleadoMasAntiguo.ifPresent(empleado -> System.out.println("\n ****** Empleado con mayor antigüedad ****** \n" + empleado));
     }
 
     public static void loadEmpleados(List<Empleado> empleadoList){
