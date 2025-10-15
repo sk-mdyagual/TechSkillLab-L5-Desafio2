@@ -93,6 +93,54 @@ public class Main {
             showIfJanuary.accept(e);
         }*/
         showIfJanuary.accept(empleados);
+
+
+
+        // ACTIVIDAD #1: Empleados inactivos con fecha de salida en Julio
+        System.out.println("\n--- ACTIVIDAD #1: Empleados inactivos que salieron en Julio ---");
+        List<Empleado> inactivosJulio = empleados.stream()
+                .filter(e -> !e.getActive()) // Filtrar los inactivos
+                .filter(e -> e.getFechaSal() != null && e.getFechaSal().getMonth() == Month.JULY) // Fecha de salida en julio
+                .toList();
+        System.out.println("Total encontrados: " + inactivosJulio.size());
+        inactivosJulio.forEach(System.out::println);
+
+        // ACTIVIDAD #2: Mapa de empleados agrupados por género
+        System.out.println("\n--- ACTIVIDAD #2: Mapa de empleados por género ---");
+        Map<String, List<Empleado>> empleadosPorGenero = empleados.stream()
+                .collect(Collectors.groupingBy(Empleado::getGenero));
+        empleadosPorGenero.forEach((genero, lista) -> {
+            System.out.println("Género: " + genero + " - Total: " + lista.size());
+            lista.forEach(e -> System.out.println("  " + e.getNombre() + " " + e.getApellido()));
+        });
+
+        // ACTIVIDAD #3: Promedio de salario por departamento
+        System.out.println("\n--- ACTIVIDAD #3: Promedio de salario por departamento ---");
+        Map<String, Double> promedioSalarioPorDept = empleados.stream()
+                .collect(Collectors.groupingBy(
+                        Empleado::getDepartamento,
+                        Collectors.averagingDouble(e -> e.getSalario().doubleValue())
+                ));
+        promedioSalarioPorDept.forEach((dept, promedio) ->
+            System.out.printf("%s: $%.2f%n", dept, promedio));
+
+        // ACTIVIDAD #4: Ordenar empleados por salario (descendente)
+        System.out.println("\n--- ACTIVIDAD #4: Empleados ordenados por salario (descendente) ---");
+        List<Empleado> empleadosOrdenadosPorSalario = empleados.stream()
+                .sorted(Comparator.comparing(Empleado::getSalario).reversed())
+                .toList();
+        empleadosOrdenadosPorSalario.forEach(e ->
+            System.out.printf("%s %s - %s - $%s%n",
+                e.getNombre(), e.getApellido(), e.getCargo(), e.getSalario()));
+
+        // ACTIVIDAD #5: Empleado con mayor antigüedad
+        System.out.println("\n--- ACTIVIDAD #5: Empleado con mayor antigüedad ---");
+        Optional<Empleado> empleadoMasAntiguo = empleados.stream()
+                .min(Comparator.comparing(Empleado::getFechaIng));
+        empleadoMasAntiguo.ifPresent(e ->
+            System.out.printf("Empleado: %s %s%nFecha de ingreso: %s%nDepartamento: %s%nCargo: %s%n",
+                e.getNombre(), e.getApellido(), e.getFechaIng(), e.getDepartamento(), e.getCargo()));
+
     }
 
     public static void loadEmpleados(List<Empleado> empleadoList){
